@@ -1,0 +1,47 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+// #include "angry.h"
+
+// #include "new_smile.h"
+// #include "sm_em.h"
+// #include "eye.h"
+// #include "smile2.h"
+// #include "real_angry.h"
+// #include "happy.h"
+// #include "netural2.h"
+#include "sad.h"
+// #include "suprise.h"
+#define SCREEN_WIDTH 128 // OLED display width, in pixels
+#define SCREEN_HEIGHT 64 // OLED display height, in pixels
+#define angry sad
+#define OLED_RESET     -1 // Reset pin # (or -1 if sharing Arduino reset pin)
+#define SCREEN_ADDRESS 0x3C ///< See datasheet for Address; 0x3D for 128x64, 0x3C for 128x32
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+void setup() {
+  Serial.begin(115200);
+
+  if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+    Serial.println("OLED init failed!");
+    while (1);
+  }
+
+  display.clearDisplay();
+}
+void loop() {
+  uint8_t totalFrames = sizeof(angry) / sizeof(angry[0]);
+
+  for (int i = 0; i < totalFrames; i++) {
+    display.clearDisplay();
+
+    const uint8_t* frame = angry[i];   // ESP32 normally OK
+    // OR safer:
+    // const uint8_t* frame = (const uint8_t*)pgm_read_ptr(&angry[i]);
+
+    display.drawBitmap(0, 0, frame, 128, 64, 1);
+    display.display();
+
+    delay(30);  // smooth animation speed
+  }
+}
