@@ -3,6 +3,11 @@ import numpy as np
 import os
 from PIL import Image
 
+folder_path = "out"
+
+ # list of GIFs, each GIF = list of frames (as arrays)
+
+
 VIDEO_PATH = "/home/shoarya/Downloads/512.gif"
 OUTPUT_DIR = "output"
 WIDTH = 64

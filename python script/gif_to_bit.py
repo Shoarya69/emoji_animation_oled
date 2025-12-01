@@ -5,7 +5,7 @@ buffer = []
 WIDTH = 128
 HEIGHT = 64
 
-fileName = "resized_animation.gif"
+fileName = "out/angry.gif"
 
 outputString = "#include \""
 
@@ -38,7 +38,7 @@ outputString += str(imageObject.n_frames)
 
 outputString += "][1024]={\n"
 
-for frameNum in range(0, imageObject.n_frames):
+for frameNum in range(0, 5):
     outputString += "{"
     buffer = []
     for i in range(0, 1024):

@@ -1,1 +1,1 @@
-extern const unsigned char bufferAnimation [39][1024];
+extern const unsigned char bufferAnimation [50][1024];

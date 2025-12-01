@@ -1,0 +1,243 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+#include "eye.h"
+#include "angry.h"
+#include "happy.h"
+#include "happy_full.h"
+#include "sad_2.h"
+#include "sad_1.h"
+#include "neutral.h"
+#include "surprised.h"
+#include "surprised_1.h"
+#include "happy_1.h"
+#include "happy_2.h"
+#include "fear.h"
+#include "excited_1.h"
+#include "excited_2.h"
+#include "excited_3.h"
+#include "disgust.h"
+#include "confused.h"
+#include "angry_2.h"
+
+// #include "myclass.h"
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+#define SCREEN_ADDRESS 0x3C
+#define LED1 15
+#define LED2 4
+#define LED3 23
+
+
+
+
+#ifndef ANIMATIONDATA_H
+#define ANIMATIONDATA_H
+
+class AnimationData {
+public:
+    const unsigned char (*frames)[1024];
+    int totalFrames;
+
+    // Default constructor
+    AnimationData() : frames(nullptr), totalFrames(0) {}
+
+    void chage_value(const unsigned char (*a)[1024],int g =1){
+      frames = a;
+      totalFrames = g;
+    }
+    // Member function to set animation
+    void off(){
+        digitalWrite(LED1, LOW);
+        digitalWrite(LED2, LOW);
+        digitalWrite(LED3, LOW);
+        digitalWrite(2, LOW);
+
+    }
+    void setAnimation(int anim) {
+        off();  // sabse pehle hamesha LEDs off
+
+    switch (anim) {
+
+        // HAPPY_FULL 1–2
+        case 1:
+        case 2:
+            off();
+            digitalWrite(LED1, HIGH);
+            chage_value(happy_full);
+            break;
+
+        // HAPPY 3–6
+        case 3:
+            off();
+            digitalWrite(LED1, HIGH);
+            chage_value(happy);
+            break;
+        case 4:
+        case 5:
+            off();
+            digitalWrite(LED1, HIGH);
+            chage_value(happy_2);
+            break;
+        case 6:
+            off();
+            digitalWrite(LED1, HIGH);
+            chage_value(happy_1);
+            break;
+
+        case 7:
+            off();
+            digitalWrite(LED1, HIGH);
+            digitalWrite(LED2, HIGH);
+            chage_value(excited_1);
+            break;
+
+        case 8:
+            off();
+            digitalWrite(LED1, HIGH);
+            digitalWrite(LED2, HIGH);
+            chage_value(excited_2);
+            break;
+        
+        case 9:
+            off();
+            digitalWrite(LED1, HIGH);
+            digitalWrite(LED2, HIGH);
+            chage_value(excited_3);
+            break;
+        
+        case 10:
+            off();
+            digitalWrite(LED1, HIGH);
+            digitalWrite(LED3, HIGH);
+            
+            chage_value(surprised_1);
+            break;
+        case 11:
+            off();
+            digitalWrite(LED1, HIGH);
+            digitalWrite(LED3, HIGH);
+            chage_value(surprised);
+            break;
+        
+        // ANGRY 12–13
+        case 12:
+            off();
+            digitalWrite(LED2, HIGH);
+            chage_value(angry);
+            break;
+        case 13:
+            off();
+            digitalWrite(LED2, HIGH);
+            chage_value(angry_2);
+            break;
+
+        // SAD 14–15
+        case 14:
+            off();
+            digitalWrite(2, HIGH);
+            chage_value(sad_1);
+        case 15:
+            off();
+            digitalWrite(2, HIGH);
+            chage_value(sad_2);
+            break;
+
+        // SURPRISED 10–11
+        case 16:
+            off();
+            digitalWrite(2, HIGH);
+            digitalWrite(LED3,HIGH);
+            chage_value(fear);
+            break;
+
+        case 17:
+            off();
+            digitalWrite(2, HIGH);
+            digitalWrite(LED2,HIGH);
+            chage_value(disgust);
+            break;
+        // NEUTRAL 19
+        case 18:
+            off();
+            digitalWrite(LED1,HIGH);
+            digitalWrite(LED3,HIGH);
+            chage_value(confused);
+            break;
+        case 19:
+            chage_value(neutral);
+            break;
+
+        // DEFAULT → EYE animation
+        default:
+            off();
+            chage_value(eye, sizeof(eye) / sizeof(eye[0]));
+            break;
+    }
+    }
+};
+
+#endif
+// -----------------------------
+// STRUCT KO YAHA RAKHO (TOP PE)
+// -----------------------------
+
+// -----------------------------
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+AnimationData animData;
+int anim = -2;
+
+
+void setup() {
+    Serial.begin(115200);
+    pinMode(LED1, OUTPUT);
+    pinMode(LED2, OUTPUT);
+    pinMode(LED3, OUTPUT);
+    pinMode(2, OUTPUT);
+
+    digitalWrite(LED1, HIGH);
+    digitalWrite(LED2, HIGH);
+    digitalWrite(LED3, HIGH);
+    digitalWrite(2, HIGH); 
+    delay(300);
+    digitalWrite(LED1, LOW);
+    digitalWrite(LED2, LOW);
+    digitalWrite(LED3, LOW);
+    digitalWrite(2, LOW);
+    
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+        Serial.println("OLED init failed!");
+        while (1);
+    }
+
+    display.clearDisplay();
+}
+
+
+void loop() {
+    if (Serial.available()) {
+        anim = Serial.parseInt();
+        Serial.print("Animation selected: ");
+        Serial.println(anim);
+    }
+
+    animData.setAnimation(anim);
+
+    for (int i = 0; i < animData.totalFrames; i++) {
+        display.clearDisplay();
+        const uint8_t* frame = animData.frames[i];
+        display.drawBitmap(0, 0, frame, 128, 64, 1);
+        display.display();
+        delay(30);
+        if (Serial.available()) {
+            Serial.println("New animation interrupt!");
+            break;  
+        }
+    }
+}
+
+
+
